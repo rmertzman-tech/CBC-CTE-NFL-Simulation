@@ -1,0 +1,679 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Coordination Crisis: The CTE Challenge</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        .role-card {
+            transition: transform 0.2s ease-in-out, box-shadow 0.2s ease-in-out;
+        }
+        .role-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+        }
+        .progress-bar-fill {
+            transition: width 0.5s ease-in-out;
+        }
+        .decision-btn {
+            transition: background-color 0.2s, transform 0.2s, border-color 0.2s;
+        }
+        .decision-btn:hover {
+            transform: scale(1.01);
+            border-color: #3b82f6; /* blue-500 */
+        }
+        #introModal, #debriefModal, #puzzleModal, #instructionsModal {
+            display: none; /* Hidden by default */
+        }
+    </style>
+</head>
+<body class="bg-gray-100 text-gray-800">
+
+    <div id="app" class="container mx-auto p-4 md:p-8 max-w-5xl">
+
+        <!-- Role Selection Screen -->
+        <div id="roleSelectionScreen">
+            <div class="text-center mb-8">
+                <h1 class="text-3xl md:text-4xl font-bold text-gray-900">Coordination Crisis: The CTE Challenge</h1>
+                <p class="mt-2 text-lg text-gray-600">An interactive case study on the NFL's CTE crisis.</p>
+                <button id="showIntroBtn" class="mt-4 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition">What is Capability-Based Coordination?</button>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <!-- Role Cards will be injected here by JS -->
+            </div>
+        </div>
+
+        <!-- Simulation Screen -->
+        <div id="simulationScreen" class="hidden">
+            <div class="bg-white p-6 rounded-xl shadow-lg">
+                <div class="mb-6">
+                    <div class="flex flex-col sm:flex-row justify-between sm:items-center mb-4 gap-4">
+                        <h2 id="roleTitle" class="text-2xl font-bold text-gray-900"></h2>
+                        <button id="quitSimBtn" class="px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 transition w-full sm:w-auto">End Simulation</button>
+                    </div>
+                    
+                    <!-- Goal -->
+                    <div class="bg-blue-50 border-l-4 border-blue-500 text-blue-800 p-4 rounded-r-lg mb-6">
+                        <p><strong class="font-bold">Coordinated Task:</strong> Your goal is to contribute to the network's task of <strong class="font-bold">establishing a new, evidence-based understanding of player safety.</strong> Success is measured by the <strong class="font-bold">Overall Coordination</strong> score, which reflects how effectively the distributed network achieves this task.</p>
+                    </div>
+
+                    <!-- Meters -->
+                    <div class="space-y-4">
+                        <div>
+                            <label for="coordinationMeter" class="font-semibold text-gray-700">Overall Coordination</label>
+                            <div class="w-full bg-gray-200 rounded-full h-4 mt-1">
+                                <div id="coordinationMeter" class="bg-green-500 h-4 rounded-full progress-bar-fill" style="width: 50%;"></div>
+                            </div>
+                        </div>
+                        <div id="healthMeterContainer" class="hidden">
+                            <label for="healthMeter" class="font-semibold text-gray-700">Personal Health</label>
+                            <div class="w-full bg-gray-200 rounded-full h-4 mt-1">
+                                <div id="healthMeter" class="bg-red-500 h-4 rounded-full progress-bar-fill" style="width: 100%;"></div>
+                            </div>
+                        </div>
+                        <div id="trustMeterContainer" class="hidden">
+                             <label for="trustMeter" class="font-semibold text-gray-700">Trust in NFL</label>
+                            <div class="w-full bg-gray-200 rounded-full h-4 mt-1">
+                                <div id="trustMeter" class="bg-blue-500 h-4 rounded-full progress-bar-fill" style="width: 50%;"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Scenario and Decisions -->
+                <div id="scenarioContainer" class="bg-gray-50 p-6 rounded-lg">
+                    <p id="scenarioText" class="text-lg mb-6 leading-relaxed"></p>
+                    <div id="decisionButtons" class="space-y-4">
+                        <!-- Decision buttons will be injected here -->
+                    </div>
+                </div>
+                <div id="feedbackContainer" class="mt-4 p-4 rounded-lg bg-yellow-100 text-yellow-800 border border-yellow-200 hidden">
+                    <p id="feedbackText" class="font-semibold mb-2"></p>
+                    <p id="analysisText"></p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Intro Modal -->
+    <div id="introModal" class="fixed inset-0 bg-black bg-opacity-60 flex items-center justify-center p-4 z-50">
+        <div class="bg-white rounded-xl shadow-2xl p-8 max-w-2xl w-full transform transition-all">
+            <h2 class="text-2xl font-bold mb-4">What is Capability-Based Coordination?</h2>
+            <div class="text-gray-700 space-y-4 max-h-[60vh] overflow-y-auto pr-4">
+                <p>This model suggests that successful coordination doesn't require everyone to agree on values. Instead, it emerges when different groups (stakeholders) contribute their unique abilities to a shared task.</p>
+                <p><strong class="text-blue-600">Personal Reality Frameworks (PRFs):</strong> Imagine these as the unique "lenses" through which each stakeholder sees the world. Their beliefs, rules, and values shape their actions. In this simulation, you'll see the PRF behind every choice.</p>
+                <p><strong class="text-green-600">Functional Equivalence:</strong> This is the key. In this context, it means different actions are equivalent *because they advance the same coordinated task*. A scientist publishing a paper and a family member giving testimony are functionally equivalent in their contribution to the network's goal of establishing the truth about CTE. This is different from a general case where two people save a drowning child for entirely different personal reasons; here, the stakeholders are contributing to a *shared network goal*.</p>
+                <p><strong class="text-purple-600">Bootstrap Resolution:</strong> This describes how authority is built. When a group asks a powerful, evidence-based question, they demonstrate their capability for coordination and gain legitimate authority, even if they started with no formal power.</p>
+            </div>
+            <button id="closeIntroBtn" class="mt-6 w-full bg-blue-600 text-white py-2 rounded-lg hover:bg-blue-700 transition">Got it!</button>
+        </div>
+    </div>
+    
+    <!-- Instructions Modal -->
+    <div id="instructionsModal" class="fixed inset-0 bg-black bg-opacity-60 flex items-center justify-center p-4 z-50">
+        <div class="bg-white rounded-xl shadow-2xl p-8 max-w-2xl w-full transform transition-all">
+            <h2 class="text-2xl font-bold mb-4">Your Mission: Embody a Perspective</h2>
+            <div class="text-gray-700 space-y-4">
+                <p>You have chosen your role. For the rest of this simulation, your task is to make judgments from the perspective of that stakeholder.</p>
+                <p>The "mission" for your role is an expression of that person's <strong class="text-blue-600">authentic identity</strong> in the face of the CTE crisis. Notice how the overall issue creates unique ethical dilemmas depending on your position.</p>
+                <p>This is a <strong class="text-blue-600">perspective-taking exercise</strong>. Do not choose what *you* would do. Instead, use the <strong class="text-blue-600">"PRF Rationale"</strong> for each option as your guide, choosing the one that best fits the worldview and specific ethical challenges of the person you are playing.</p>
+                <p>Your goal is to understand *why* they act the way they do. Good luck.</p>
+            </div>
+            <button id="beginSimBtn" class="mt-6 w-full bg-green-600 text-white py-2 rounded-lg hover:bg-green-700 transition">Begin Simulation</button>
+        </div>
+    </div>
+
+    <!-- Functional Equivalence Puzzle Modal -->
+    <div id="puzzleModal" class="fixed inset-0 bg-black bg-opacity-60 flex items-center justify-center p-4 z-50">
+        <div class="bg-white rounded-xl shadow-2xl p-8 max-w-3xl w-full">
+            <h2 class="text-2xl font-bold mb-2">The "Functional Equivalence" Puzzle</h2>
+            <p class="mb-4 text-gray-600">Drag the actions from the right to match the stakeholder on the left. These actions are "functionally equivalent" because each represents a unique capability contributed by a stakeholder to advance the same shared network goal below.</p>
+            <p class="text-center font-bold text-lg mb-4 bg-green-100 p-2 rounded-md">Shared Goal: Establish the Link Between Football and CTE</p>
+            <div class="flex flex-col md:flex-row gap-8">
+                <div id="stakeholders" class="flex-1 space-y-4">
+                    <!-- Stakeholder drop zones -->
+                </div>
+                <div id="actions" class="flex-1 space-y-2 bg-gray-100 p-4 rounded-lg">
+                    <!-- Action draggable items -->
+                </div>
+            </div>
+             <p id="puzzleFeedback" class="text-center mt-4 font-semibold"></p>
+            <button id="closePuzzleBtn" class="mt-6 w-full bg-blue-600 text-white py-2 rounded-lg hover:bg-blue-700 transition">Continue Simulation</button>
+        </div>
+    </div>
+
+
+    <!-- Debrief Modal -->
+    <div id="debriefModal" class="fixed inset-0 bg-black bg-opacity-60 flex items-center justify-center p-4 z-50">
+        <div class="bg-white rounded-xl shadow-2xl p-8 max-w-3xl w-full max-h-[90vh] flex flex-col">
+            <h2 class="text-2xl font-bold mb-4">Simulation Debrief</h2>
+            <div id="debriefContent" class="text-gray-700 space-y-4 overflow-y-auto pr-4">
+                <p>Here's a summary of how your actions impacted the coordination crisis.</p>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                        <p><strong>Final Coordination Score:</strong> <span id="finalCoordinationScore"></span></p>
+                        <p id="coordinationFeedback"></p>
+                    </div>
+                    <div id="finalHealthFeedback" class="hidden">
+                        <p><strong>Final Health:</strong> <span id="finalHealthScore"></span></p>
+                        <p id="healthFeedback"></p>
+                    </div>
+                    <div id="finalTrustFeedback" class="hidden">
+                        <p><strong>Final Trust in NFL:</strong> <span id="finalTrustScore"></span></p>
+                        <p id="trustFeedback"></p>
+                    </div>
+                </div>
+                <div class="bg-gray-100 p-4 rounded-lg">
+                    <h3 class="font-bold mb-2">Key Theoretical Takeaways:</h3>
+                    <ul id="takeawaysList" class="list-disc list-inside space-y-1">
+                        <!-- Takeaways will be added here -->
+                    </ul>
+                </div>
+                <div>
+                    <h3 class="font-bold mb-2">Your Decision Path:</h3>
+                    <div id="decisionLog" class="space-y-3">
+                        <!-- Decision log will be populated here -->
+                    </div>
+                </div>
+            </div>
+            <button id="restartBtn" class="mt-6 w-full bg-blue-600 text-white py-2 rounded-lg hover:bg-blue-700 transition flex-shrink-0">Play Again</button>
+        </div>
+    </div>
+
+
+    <script>
+        // --- DATA ---
+        const roles = {
+            scientist: { name: "Independent Scientist", icon: "🔬", description: "Your mission is to conduct research, publish findings, and gain credibility for the link between CTE and football, despite institutional pressure.", color: "blue" },
+            executive: { name: "NFL Executive", icon: "💼", description: "Your mission is to protect the league's reputation, financial stability, and cultural standing while navigating the emerging crisis.", color: "gray" },
+            family: { name: "Player's Family Member", icon: "❤️", description: "Your mission is to advocate for player safety, seek justice for your loved one, and build coalitions to force change.", color: "red" },
+            journalist: { name: "Investigative Journalist", icon: "📰", description: "Your mission is to uncover the truth, document the stories of those affected, and inform the public to create pressure for accountability.", color: "yellow" },
+            athlete: { name: "NFL Athlete", icon: "🏈", description: "Your mission is to navigate your career, manage your health, and make difficult decisions about who to trust and when to speak out.", color: "green" }
+        };
+
+        const scenarios = {
+            scientist: [
+                {
+                    id: 1,
+                    text: "You are Dr. Bennet Omalu. After examining the brain of a deceased NFL player, you've discovered extensive evidence of a new disease you call CTE. The NFL's medical journal has agreed to publish your findings. The NFL, however, is furious. They send a letter demanding you retract your paper. What do you do?",
+                    decisions: [
+                        { text: "Stand by your research and refuse to retract.", prf: "PRF Rationale: (Belief: Empirical evidence is paramount. Rule: Uphold scientific integrity above all. Authenticity: My identity as a scientist is non-negotiable.)", effects: { coordination: -10 }, feedback: "Conflict Created", analysis: "By prioritizing scientific integrity, you create an immediate conflict with the NFL. This lowers short-term coordination but establishes your credibility, a necessary first step for 'Bootstrap Resolution'." },
+                        { text: "Issue a 'clarification' to appease the NFL.", prf: "PRF Rationale: (Belief: The institution is powerful. Rule: Avoid direct conflict to keep a seat at the table. Authenticity: Pragmatism is key to long-term influence.)", effects: { coordination: 5 }, feedback: "Conflict Avoided", analysis: "You temporarily maintain a channel to the NFL, but at the cost of credibility. This may hinder your ability to coordinate with other independent stakeholders (scientists, journalists) later on." }
+                    ]
+                },
+                {
+                    id: 2,
+                    text: "A prominent journalist wants to feature your work in a major exposé. This would bring massive public attention but could also paint a target on your back, inviting more attacks from the league. How do you proceed?",
+                    decisions: [
+                        { text: "Cooperate fully with the journalist.", prf: "PRF Rationale: (Belief: Public knowledge is a force for change. Rule: Disseminate findings as widely as possible. Authenticity: My duty is to public health.)", effects: { coordination: 15 }, feedback: "Network Expanded", analysis: "You are building a 'distributed coordination network'. By bringing in the media, you create a new, powerful node of authority that is functionally equivalent to your scientific work in its ability to pressure the NFL." },
+                        { text: "Decline, preferring to let the science speak for itself in academic circles.", prf: "PRF Rationale: (Belief: The scientific process is self-contained. Rule: Avoid the messiness of public debate. Authenticity: I am a researcher, not a public figure.)", effects: { coordination: -5 }, feedback: "Network Stagnated", analysis: "A missed opportunity. By staying in your silo, you allow the NFL's monopolistic control of the narrative to continue, slowing the growth of a coordinated opposition." }
+                    ]
+                },
+                { id: 'puzzle', type: 'puzzle' },
+                {
+                    id: 3,
+                    text: "You've been invited to testify before Congress. The NFL will have its own doctors there, ready to challenge your credentials and findings. This is a high-risk, high-reward opportunity.",
+                    decisions: [
+                        { text: "Testify, presenting your evidence clearly and calmly.", prf: "PRF Rationale: (Belief: Democratic institutions are a key lever for change. Rule: Seize opportunities to formalize evidence. Authenticity: I have a civic duty to inform.)", effects: { coordination: 20 }, feedback: "Authority Solidified", analysis: "This is a peak 'Bootstrap Resolution' moment. By capably defending your work in a formal setting, your normative authority becomes undeniable, forcing the NFL to coordinate on more equal terms." },
+                        { text: "Submit written testimony only to avoid a direct confrontation.", prf: "PRF Rationale: (Belief: A direct fight is risky. Rule: Get the facts on record without personal attacks. Authenticity: My work should stand on its own, without political theater.)", effects: { coordination: 5 }, feedback: "Impact Blunted", analysis: "The evidence is recorded, but the performative aspect of demonstrating your capability is lost. This lessens the impact on the NFL's authority and slows down the coordination shift." }
+                    ]
+                }
+            ],
+            executive: [
+                 {
+                    id: 1,
+                    text: "A pathologist, Dr. Omalu, has published a paper linking a former player's death to CTE. Your medical committee calls the research flawed. The media is starting to ask questions. What is your public stance?",
+                    decisions: [
+                        { text: "Publicly discredit the research and the doctor's credentials.", prf: "PRF Rationale: (Belief: Any threat to the league must be eliminated. Rule: Control the narrative at all costs. Authenticity: My job is to be the shield for the league.)", effects: { coordination: -15 }, feedback: "Coordination Blocked", analysis: "This aggressive, monopolistic response creates a deep rift. It signals you are unwilling to coordinate, galvanizing opposition and forcing other stakeholders to build networks without you." },
+                        { text: "State that you take player safety seriously and will form a new committee to 'study the issue further'.", prf: "PRF Rationale: (Belief: Public perception can be managed. Rule: Use institutional processes to delay and control. Authenticity: We are the responsible stewards of the game.)", effects: { coordination: 5 }, feedback: "Conflict Delayed", analysis: "A classic tactic to maintain authority. It temporarily eases public pressure and maintains an appearance of coordination, but it's not a genuine attempt to engage with the disconfirming evidence." }
+                    ]
+                },
+                {
+                    id: 2,
+                    text: "More independent scientists are confirming Omalu's findings. Player families are starting to speak to the media. The narrative is slipping from your control.",
+                    decisions: [
+                        { text: "Fund your own research that emphasizes the safety of the sport.", prf: "PRF Rationale: (Belief: We can create our own set of facts. Rule: If you can't beat the evidence, dilute it. Authenticity: We are protecting the game we love.)", effects: { coordination: -10 }, feedback: "Trust Eroded", analysis: "This is seen as a biased attempt to control the science. It further damages your credibility and makes genuine coordination with independent groups nearly impossible." },
+                        { text: "Acknowledge 'unanswered questions' and donate money to an independent research foundation.", prf: "PRF Rationale: (Belief: A strategic concession can prevent a larger loss. Rule: Cede ground on science to maintain control over policy. Authenticity: We are part of the solution.)", effects: { coordination: 10 }, feedback: "Door Opened", analysis: "A small but significant step toward coordination. By funding an independent body, you are ceding some control and signaling a potential willingness to engage with outside evidence." }
+                    ]
+                },
+                 { id: 'puzzle', type: 'puzzle' },
+                {
+                    id: 3,
+                    text: "A massive class-action lawsuit has been filed by former players. Your lawyers say you could fight it for years, but the PR damage would be immense. They also offer a potential settlement.",
+                    decisions: [
+                        { text: "Settle the lawsuit for a large sum, without admitting guilt.", prf: "PRF Rationale: (Belief: This is a business problem, not a moral one. Rule: Minimize financial and reputational damage. Authenticity: We are pragmatists protecting the league's future.)", effects: { coordination: 20 }, feedback: "Conflict Resolved", analysis: "The settlement is a massive coordination event. It forces engagement and resource allocation, even without an admission of fault. It's a pragmatic move that ends a major source of conflict." },
+                        { text: "Fight the lawsuit tooth and nail to protect the league's finances and reputation.", prf: "PRF Rationale: (Belief: We are in the right. Rule: Never admit weakness or fault. Authenticity: We defend the league against all attacks.)", effects: { coordination: -25 }, feedback: "War Declared", analysis: "This entrenches all sides and destroys any remaining goodwill. It guarantees a long, painful public fight that prevents any meaningful coordination on the underlying issues for years." }
+                    ]
+                }
+            ],
+            family: [
+                {
+                    id: 1,
+                    text: "Your husband, a beloved former NFL player, has passed away after years of erratic behavior. You read about Dr. Omalu's work and suspect a connection. What is your first step?",
+                    decisions: [
+                        { text: "Contact Dr. Omalu and offer to donate your husband's brain to science.", prf: "PRF Rationale: (Belief: My personal tragedy can have a larger purpose. Rule: Turn grief into action. Authenticity: I must honor my husband's memory by finding the truth.)", effects: { coordination: 10 }, feedback: "Bridge Built", analysis: "A courageous act of 'Functional Equivalence'. Your family's lived experience is translated into scientific data, building a crucial bridge between two different stakeholder realities and starting a coordination network." },
+                        { text: "Grieve in private, unsure of what to do or who to trust.", prf: "PRF Rationale: (Belief: My family's pain is a private matter. Rule: Protect my family from more scrutiny. Authenticity: My primary duty is to my grieving family.)", effects: { coordination: 0 }, feedback: "Opportunity Paused", analysis: "A completely understandable reaction. However, from a coordination perspective, it keeps the 'lived experience' data point isolated and prevents it from connecting with other stakeholders for now." }
+                    ]
+                },
+                {
+                    id: 2,
+                    text: "After confirming your husband had CTE, you feel a mix of grief and anger. You realize other families must be going through the same thing.",
+                    decisions: [
+                        { text: "Start a support group and begin speaking to the media.", prf: "PRF Rationale: (Belief: There is strength in numbers. Rule: Amplify our collective voice. Authenticity: We are witnesses who must speak for those who can't.)", effects: { coordination: 15 }, feedback: "Coalition Formed", analysis: "You are building a new node in the coordination network. By organizing, you transform individual stories into a collective force, gaining 'Bootstrap' authority through your shared, demonstrated capability." },
+                        { text: "Focus on your own family's legal options against the NFL.", prf: "PRF Rationale: (Belief: The legal system is the only path to justice. Rule: Focus on what you can control. Authenticity: I must get justice for my own family.)", effects: { coordination: 5 }, feedback: "Action Narrowed", analysis: "Seeking legal recourse is a valid coordination tactic, but focusing only on your own case limits the broader network effect. A lawsuit benefits from the pressure created by a coordinated public campaign." }
+                    ]
+                },
+                 { id: 'puzzle', type: 'puzzle' },
+                {
+                    id: 3,
+                    text: "You've become a prominent advocate. A documentary filmmaker wants to make your family's story the centerpiece of a film about CTE.",
+                    decisions: [
+                        { text: "Agree, sharing your painful story to maximize public awareness.", prf: "PRF Rationale: (Belief: My story is a powerful tool for change. Rule: Use emotion and truth to break through denial. Authenticity: This is the most meaningful way to create a legacy.)", effects: { coordination: 20 }, feedback: "Narrative Captured", analysis: "Your testimony becomes a cornerstone of the public narrative, creating immense pressure for change. This is a powerful demonstration of the 'Functional Equivalence' of personal testimony and scientific data." },
+                        { text: "Decline, feeling that your family has been through enough public scrutiny.", prf: "PRF Rationale: (Belief: My family's well-being comes first. Rule: There is a limit to what we can give. Authenticity: I must protect my loved ones from more pain.)", effects: { coordination: 0 }, feedback: "Advocacy Paused", analysis: "A valid personal choice. From a coordination standpoint, it means the network must find another voice to be its public face, potentially slowing momentum." }
+                    ]
+                }
+            ],
+            journalist: [
+                 {
+                    id: 1,
+                    text: "You stumble upon a small scientific paper by a Dr. Omalu about a football player's brain. It contradicts the NFL's official stance. What do you do?",
+                    decisions: [
+                        { text: "Investigate further. Try to contact Dr. Omalu and find other families.", prf: "PRF Rationale: (Belief: Where there's smoke, there's fire. Rule: Connect the dots that others miss. Authenticity: My job is to find the story behind the story.)", effects: { coordination: 10 }, feedback: "Network Node Activated", analysis: "You are acting as a crucial connector. By linking the scientist with potential family stories, you are actively weaving the threads of a 'distributed coordination network' where none existed before." },
+                        { text: "Write a small, balanced article about the paper and the NFL's response.", prf: "PRF Rationale: (Belief: My job is to report the facts as presented. Rule: 'He said, she said' journalism is safe. Authenticity: I am an objective reporter, not an advocate.)", effects: { coordination: 2 }, feedback: "Impact Minimized", analysis: "This 'objective' stance passively reinforces the existing power dynamic. It fails to investigate the capabilities of the new challenger (Omalu) and thus does little to shift the coordination landscape." }
+                    ]
+                },
+                {
+                    id: 2,
+                    text: "Your investigation has uncovered a pattern: the NFL has a history of silencing doctors and controlling research. You have enough for a bombshell story, but your editor is worried about a lawsuit.",
+                    decisions: [
+                        { text: "Publish the story. It's a public service.", prf: "PRF Rationale: (Belief: The public has a right to know. Rule: Speak truth to power. Authenticity: This is why I became a journalist.)", effects: { coordination: 20 }, feedback: "Power Challenged", analysis: "Your story fundamentally changes the narrative and massively boosts the authority of the emerging network. This is a key event that breaks the NFL's information monopoly." },
+                        { text: "Tone down the story to focus only on the science, removing the cover-up accusations.", prf: "PRF Rationale: (Belief: Legal threats are serious. Rule: Stick to the safest possible claims. Authenticity: My primary duty is to my employer's viability.)", effects: { coordination: 5 }, feedback: "Threat Averted, Story Weakened", analysis: "The story is published, but its core argument about a coordination failure (the cover-up) is removed. This lessens the impact and allows the NFL to frame it as a simple scientific disagreement." }
+                    ]
+                },
+                 { id: 'puzzle', type: 'puzzle' },
+                {
+                    id: 3,
+                    text: "Following your reporting, you and your colleagues are offered a book deal to write 'League of Denial,' a definitive account of the crisis.",
+                    decisions: [
+                        { text: "Write the book, creating a permanent, detailed record.", prf: "PRF Rationale: (Belief: History needs a definitive record. Rule: Consolidate the facts for lasting impact. Authenticity: We are the chroniclers of this story.)", effects: { coordination: 15 }, feedback: "History Written", analysis: "The book solidifies the new, distributed network's narrative. It becomes a permanent resource that prevents the old monopoly from re-establishing control, ensuring long-term coordination change." },
+                        { text: "Decline the book deal and move on to the next story.", prf: "PRF Rationale: (Belief: The news cycle moves on. Rule: Always look for the next big story. Authenticity: I am a news reporter, not a historian.)", effects: { coordination: 0 }, feedback: "Momentum Risked", analysis: "Your reporting was impactful, but without this consolidating effort, the narrative could fragment over time, potentially allowing the NFL to slowly reclaim its authority." }
+                    ]
+                }
+            ],
+            athlete: [
+                {
+                    id: 1,
+                    text: "You're a veteran linebacker. You just took a huge hit and are seeing stars. The team doctor says you're 'good to go.' The coach is waving you back in. What do you do?",
+                    decisions: [
+                        { text: "Go back in the game. You have to be tough.", prf: "PRF Rationale: (Belief: My team needs me. Rule: Play through the pain. Authenticity: My identity is as a warrior who never quits.)", effects: { health: -15, trust: 5 }, feedback: "Health Sacrificed", analysis: "Your PRF aligns with the NFL's desired framework. You coordinate with the team's immediate goal, but it comes at a direct cost to your health and ignores the conflicting evidence of your own body." },
+                        { text: "Take yourself out of the game, despite the pressure.", prf: "PRF Rationale: (Belief: My body is telling me something is wrong. Rule: Prioritize long-term health. Authenticity: I am more than just a player; I have a future.)", effects: { health: 5, trust: -10 }, feedback: "Self-Advocacy", analysis: "You are choosing to trust your own 'lived experience' over the team's authority. This is a small act of de-coordination with the team, but a crucial step in asserting your own agency." }
+                    ]
+                },
+                {
+                    id: 2,
+                    text: "You've been having uncharacteristic mood swings and memory lapses. You read a news article about CTE. Your family is concerned.",
+                    decisions: [
+                        { text: "Talk to the team doctor, who you've known for years.", prf: "PRF Rationale: (Belief: The team has my best interests at heart. Rule: Work within the system. Authenticity: Loyalty is important.)", effects: { health: -5, trust: 5 }, feedback: "System Trusted", analysis: "You are choosing to coordinate with the established, monopolistic authority. The team doctor's PRF is aligned with the league's, leading to a response that prioritizes your availability to play over a full investigation." },
+                        { text: "Secretly contact an independent neurologist mentioned in the article.", prf: "PRF Rationale: (Belief: The team might not be telling me the whole truth. Rule: Seek outside, unbiased information. Authenticity: I have to take control of my own health.)", effects: { health: 10, trust: -15 }, feedback: "Outside Network Engaged", analysis: "A major step. You are actively choosing to coordinate with the emerging independent network (scientists, journalists) over the league's internal one. This provides vital information at the cost of trust within the old system." }
+                    ]
+                },
+                 { id: 'puzzle', type: 'puzzle' },
+                {
+                    id: 3,
+                    text: "You've decided to retire due to your neurological concerns. A journalist asks for an on-the-record interview about your symptoms.",
+                    decisions: [
+                        { text: "Go on the record, sharing your personal story.", prf: "PRF Rationale: (Belief: My experience can protect others. Rule: Use my platform to create change. Authenticity: My legacy can be more than just my stats.)", effects: { health: 0, trust: 0, coordination: 20 }, feedback: "Powerful Testimony", analysis: "This is a peak 'Functional Equivalence' moment for an athlete. Your lived experience becomes powerful public evidence, adding immense credibility to the claims of scientists and families and forcing greater coordination." },
+                        { text: "Retire quietly, citing 'personal reasons'.", prf: "PRF Rationale: (Belief: A public fight will only bring more pain. Rule: Protect my family's privacy. Authenticity: I just want to live a quiet life now.)", effects: { health: 0, trust: 0, coordination: -5 }, feedback: "Voice Withheld", analysis: "You protect your privacy, but a crucial piece of evidence—your personal story—is withheld from the distributed network, slowing its momentum and the pressure for change." }
+                    ]
+                }
+            ]
+        };
+        
+        const puzzleData = {
+            goal: "Establish the Link Between Football and CTE",
+            stakeholders: { scientist: "Independent Scientist", family: "Player's Family Member", journalist: "Investigative Journalist", athlete: "NFL Athlete" },
+            actions: [
+                { id: "a1", text: "Publishes a peer-reviewed study.", correctStakeholder: "scientist" },
+                { id: "a2", text: "Shares a personal story with the media.", correctStakeholder: "family" },
+                { id: "a3", text: "Publishes an investigative report.", correctStakeholder: "journalist" },
+                { id: "a4", text: "Goes on record about daily symptoms.", correctStakeholder: "athlete" }
+            ]
+        };
+
+
+        // --- STATE ---
+        let currentRole = null;
+        let scenarioIndex = 0;
+        let gameState = {
+            coordination: 50,
+            health: 100,
+            trust: 50,
+            takeaways: new Set(),
+            decisionLog: []
+        };
+
+        // --- DOM ELEMENTS ---
+        const roleSelectionScreen = document.getElementById('roleSelectionScreen');
+        const simulationScreen = document.getElementById('simulationScreen');
+        const introModal = document.getElementById('introModal');
+        const debriefModal = document.getElementById('debriefModal');
+        const puzzleModal = document.getElementById('puzzleModal');
+        const instructionsModal = document.getElementById('instructionsModal');
+
+        // --- FUNCTIONS ---
+
+        function init() {
+            renderRoleCards();
+            setupEventListeners();
+        }
+
+        function renderRoleCards() {
+            const container = document.querySelector('#roleSelectionScreen .grid');
+            container.innerHTML = '';
+            for (const roleId in roles) {
+                const role = roles[roleId];
+                const card = document.createElement('div');
+                card.className = `role-card bg-white p-6 rounded-xl shadow-md cursor-pointer border-4 border-transparent hover:border-${role.color}-500`;
+                card.dataset.role = roleId;
+                card.innerHTML = `
+                    <div class="text-4xl mb-3">${role.icon}</div>
+                    <h3 class="text-xl font-bold text-gray-900">${role.name}</h3>
+                    <p class="text-gray-600 mt-2">${role.description}</p>
+                `;
+                card.addEventListener('click', () => selectRole(roleId));
+                container.appendChild(card);
+            }
+        }
+
+        function setupEventListeners() {
+            document.getElementById('showIntroBtn').addEventListener('click', () => introModal.style.display = 'flex');
+            document.getElementById('closeIntroBtn').addEventListener('click', () => introModal.style.display = 'none');
+            document.getElementById('beginSimBtn').addEventListener('click', () => {
+                instructionsModal.style.display = 'none';
+                loadScenario();
+            });
+            document.getElementById('quitSimBtn').addEventListener('click', showDebrief);
+            document.getElementById('restartBtn').addEventListener('click', restartApp);
+            document.getElementById('closePuzzleBtn').addEventListener('click', () => {
+                puzzleModal.style.display = 'none';
+                scenarioIndex++;
+                loadScenario();
+            });
+        }
+
+        function selectRole(roleId) {
+            currentRole = roleId;
+            scenarioIndex = 0;
+            resetGameState();
+            roleSelectionScreen.classList.add('hidden');
+            simulationScreen.classList.remove('hidden');
+            
+            document.getElementById('roleTitle').textContent = `Role: ${roles[currentRole].name}`;
+            
+            const healthMeterContainer = document.getElementById('healthMeterContainer');
+            const trustMeterContainer = document.getElementById('trustMeterContainer');
+            if (currentRole === 'athlete') {
+                healthMeterContainer.classList.remove('hidden');
+                trustMeterContainer.classList.remove('hidden');
+            } else {
+                healthMeterContainer.classList.add('hidden');
+                trustMeterContainer.classList.add('hidden');
+            }
+            
+            instructionsModal.style.display = 'flex';
+        }
+
+        function resetGameState() {
+            gameState = {
+                coordination: 50,
+                health: 100,
+                trust: 50,
+                takeaways: new Set(),
+                decisionLog: []
+            };
+            updateMeters();
+        }
+
+        function loadScenario() {
+            if (scenarioIndex >= scenarios[currentRole].length) {
+                showDebrief();
+                return;
+            }
+
+            const scenario = scenarios[currentRole][scenarioIndex];
+            
+            if (scenario.type === 'puzzle') {
+                showPuzzle();
+                return;
+            }
+
+            document.getElementById('scenarioText').textContent = scenario.text;
+            const buttonsContainer = document.getElementById('decisionButtons');
+            buttonsContainer.innerHTML = '';
+
+            scenario.decisions.forEach(decision => {
+                const button = document.createElement('button');
+                button.className = 'decision-btn w-full bg-white p-4 rounded-lg shadow border-2 border-gray-200 text-left';
+                button.innerHTML = `
+                    <p class="font-semibold text-lg text-gray-800">${decision.text}</p>
+                    <p class="text-sm text-gray-500 mt-2">${decision.prf}</p>
+                `;
+                button.onclick = () => makeDecision(decision, scenario.text);
+                buttonsContainer.appendChild(button);
+            });
+            
+            document.getElementById('feedbackContainer').classList.add('hidden');
+        }
+
+        function makeDecision(decision, scenarioText) {
+            updateGameState(decision.effects);
+            showFeedback(decision.feedback, decision.analysis);
+
+            gameState.decisionLog.push({
+                scenario: scenarioText,
+                choice: decision.text,
+                prf: decision.prf,
+                outcome: decision.analysis
+            });
+
+            if (decision.analysis.includes("coordination network")) {
+                 gameState.takeaways.add("Your actions helped build a 'distributed coordination network' by bringing in new stakeholders (like the public or media).");
+            }
+            if (decision.analysis.includes("Functional Equivalence")) {
+                gameState.takeaways.add("You demonstrated 'Functional Equivalence' by using your unique capabilities (science, personal testimony) to contribute evidence.");
+            }
+            if (decision.analysis.includes("Bootstrap Resolution")) {
+                 gameState.takeaways.add("By asking tough questions and presenting evidence, you engaged in 'Bootstrap Resolution,' building normative authority from the ground up.");
+            }
+             if (decision.analysis.includes("monopolistic")) {
+                gameState.takeaways.add("Attempts to maintain monopolistic control often backfire, destroying trust and preventing effective coordination.");
+            }
+
+            scenarioIndex++;
+            setTimeout(loadScenario, 4000); // Wait 4 seconds before loading next scenario
+        }
+
+        function updateGameState(effects) {
+            if (effects.coordination) gameState.coordination += effects.coordination;
+            if (effects.health) gameState.health += effects.health;
+            if (effects.trust) gameState.trust += effects.trust;
+
+            gameState.coordination = Math.max(0, Math.min(100, gameState.coordination));
+            gameState.health = Math.max(0, Math.min(100, gameState.health));
+            gameState.trust = Math.max(0, Math.min(100, gameState.trust));
+
+            updateMeters();
+        }
+
+        function updateMeters() {
+            document.getElementById('coordinationMeter').style.width = `${gameState.coordination}%`;
+            document.getElementById('healthMeter').style.width = `${gameState.health}%`;
+            document.getElementById('trustMeter').style.width = `${gameState.trust}%`;
+        }
+
+        function showFeedback(feedback, analysis) {
+            const feedbackContainer = document.getElementById('feedbackContainer');
+            document.getElementById('feedbackText').textContent = feedback;
+            document.getElementById('analysisText').textContent = analysis;
+            feedbackContainer.classList.remove('hidden');
+        }
+        
+        function showPuzzle() {
+            puzzleModal.style.display = 'flex';
+            const stakeholdersContainer = document.getElementById('stakeholders');
+            const actionsContainer = document.getElementById('actions');
+            stakeholdersContainer.innerHTML = '';
+            actionsContainer.innerHTML = '';
+            document.getElementById('puzzleFeedback').textContent = '';
+
+            for (const key in puzzleData.stakeholders) {
+                const dropzone = document.createElement('div');
+                dropzone.id = `dropzone-${key}`;
+                dropzone.dataset.stakeholder = key;
+                dropzone.className = 'p-4 border-2 border-dashed rounded-lg h-20 flex items-center justify-center';
+                dropzone.innerHTML = `<span class="text-gray-500">${puzzleData.stakeholders[key]}</span>`;
+                stakeholdersContainer.appendChild(dropzone);
+            }
+
+            const shuffledActions = [...puzzleData.actions].sort(() => Math.random() - 0.5);
+
+            shuffledActions.forEach(action => {
+                const draggable = document.createElement('div');
+                draggable.id = action.id;
+                draggable.dataset.correct = action.correctStakeholder;
+                draggable.draggable = true;
+                draggable.className = 'p-3 bg-white rounded-md shadow cursor-grab';
+                draggable.textContent = action.text;
+                actionsContainer.appendChild(draggable);
+            });
+            
+            addDragAndDropListeners();
+        }
+
+        function addDragAndDropListeners() {
+            const draggables = document.querySelectorAll('#actions div');
+            const dropzones = document.querySelectorAll('#stakeholders div');
+            
+            draggables.forEach(draggable => {
+                draggable.addEventListener('dragstart', (e) => {
+                    draggable.classList.add('opacity-50');
+                    e.dataTransfer.setData('text/plain', draggable.id);
+                });
+                draggable.addEventListener('dragend', () => {
+                    draggable.classList.remove('opacity-50');
+                });
+            });
+
+            dropzones.forEach(dropzone => {
+                dropzone.addEventListener('dragover', e => {
+                    e.preventDefault();
+                    dropzone.classList.add('bg-blue-100');
+                });
+                dropzone.addEventListener('dragleave', () => {
+                    dropzone.classList.remove('bg-blue-100');
+                });
+                dropzone.addEventListener('drop', e => {
+                    e.preventDefault();
+                    dropzone.classList.remove('bg-blue-100');
+                    const id = e.dataTransfer.getData('text/plain');
+                    const draggableElement = document.getElementById(id);
+                    
+                    if (!draggableElement || draggableElement.parentElement !== document.getElementById('actions')) return;
+
+                    if (dropzone.dataset.stakeholder === draggableElement.dataset.correct) {
+                        dropzone.innerHTML = '';
+                        dropzone.appendChild(draggableElement);
+                        draggableElement.draggable = false;
+                        draggableElement.classList.remove('cursor-grab');
+                        draggableElement.classList.add('bg-green-200');
+                        checkPuzzleCompletion();
+                    } else {
+                        dropzone.classList.add('bg-red-200');
+                        setTimeout(() => dropzone.classList.remove('bg-red-200'), 500);
+                    }
+                });
+            });
+        }
+
+        function checkPuzzleCompletion() {
+            const placedItems = document.querySelectorAll('#stakeholders div[data-correct]');
+            if (placedItems.length === puzzleData.actions.length) {
+                document.getElementById('puzzleFeedback').textContent = "Correct! All these actions are functionally equivalent.";
+                document.getElementById('puzzleFeedback').classList.add('text-green-600');
+                updateGameState({ coordination: 10 });
+                gameState.takeaways.add("You correctly identified 'Functionally Equivalent' actions from different stakeholders.");
+            }
+        }
+
+        function showDebrief() {
+            simulationScreen.classList.add('hidden');
+            debriefModal.style.display = 'flex';
+
+            document.getElementById('finalCoordinationScore').textContent = `${gameState.coordination}/100`;
+            if (currentRole === 'athlete') {
+                document.getElementById('finalHealthFeedback').classList.remove('hidden');
+                document.getElementById('finalTrustFeedback').classList.remove('hidden');
+                document.getElementById('finalHealthScore').textContent = `${gameState.health}/100`;
+                document.getElementById('finalTrustScore').textContent = `${gameState.trust}/100`;
+            } else {
+                 document.getElementById('finalHealthFeedback').classList.add('hidden');
+                 document.getElementById('finalTrustFeedback').classList.add('hidden');
+            }
+
+            const coordinationFeedback = document.getElementById('coordinationFeedback');
+            if (gameState.coordination > 70) coordinationFeedback.textContent = "Excellent work! You helped build a strong, distributed coordination network that led to positive change.";
+            else if (gameState.coordination < 40) coordinationFeedback.textContent = "Coordination broke down. Your actions contributed to conflict and mistrust, preventing stakeholders from working together.";
+            else coordinationFeedback.textContent = "A mixed result. Some progress was made, but significant friction between stakeholders remains.";
+            
+            if(currentRole === 'athlete') {
+                document.getElementById('healthFeedback').textContent = gameState.health < 50 ? "Your health suffered significantly due to the choices you made under pressure." : "You successfully prioritized your long-term health in a difficult environment.";
+                document.getElementById('trustFeedback').textContent = gameState.trust < 40 ? "Your trust in the league's structures was shattered by your experiences." : "You managed to maintain a level of trust with the league, for better or worse.";
+            }
+
+            const takeawaysList = document.getElementById('takeawaysList');
+            takeawaysList.innerHTML = '';
+            if (gameState.takeaways.size === 0) {
+                 takeawaysList.innerHTML = '<li>No specific theoretical takeaways were triggered. Try making different choices next time to see how they connect to the core concepts!</li>';
+            } else {
+                gameState.takeaways.forEach(takeaway => {
+                    const li = document.createElement('li');
+                    li.textContent = takeaway;
+                    takeawaysList.appendChild(li);
+                });
+            }
+
+            const decisionLogContainer = document.getElementById('decisionLog');
+            decisionLogContainer.innerHTML = '';
+            gameState.decisionLog.forEach((log, index) => {
+                const logEntry = document.createElement('div');
+                logEntry.className = 'p-3 bg-gray-50 rounded-lg border';
+                logEntry.innerHTML = `
+                    <p class="font-semibold text-gray-600">Scenario ${index + 1}:</p>
+                    <p class="italic text-gray-800">"${log.scenario}"</p>
+                    <p class="mt-2"><strong>Your Choice:</strong> ${log.choice}</p>
+                    <p class="text-sm text-gray-500">${log.prf}</p>
+                    <p class="mt-2 p-2 bg-yellow-100 text-yellow-800 rounded-md"><strong>Outcome:</strong> ${log.outcome}</p>
+                `;
+                decisionLogContainer.appendChild(logEntry);
+            });
+        }
+
+        function restartApp() {
+            debriefModal.style.display = 'none';
+            simulationScreen.classList.add('hidden');
+            roleSelectionScreen.classList.remove('hidden');
+            currentRole = null;
+        }
+
+        // --- INITIALIZE ---
+        init();
+
+    </script>
+</body>
+</html>
